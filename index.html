@@ -3,9 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fennex AI Warning</title>
+<title>Fennex: AI label warning</title>
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Fennex">
+<meta property="og:title" content="Fennex: Hears what others miss">
+<meta property="og:description" content="A warning before AI-made pictures and videos. One free line for any website, or a WordPress plugin.">
+<meta property="og:url" content="https://ptr6kmk4cf-ui.github.io/fennex/"><meta property="og:image" content="https://ptr6kmk4cf-ui.github.io/fennex/brand/og-image.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ptr6kmk4cf-ui.github.io/fennex/brand/og-image.png">
+<meta name="theme-color" content="#16181D">
 <meta name="description" content="Hears what others miss. One line for any website, or a WordPress plugin. Free, private, open source.">
-<script src="fennex-ai-warning.js"></script>
+<script src="fennex-guard.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +23,7 @@
    COLOUR white ground, ink, warning red #c4261d leads, orange #b86200 only for beta
    TYPE   Figtree 800 for titles, Figtree 400/600 for text
    LAYOUT laptop: title + install over the demo frame, full width; phone: title, demo, buttons */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#15171a,#eceef0);--mute:light-dark(#555b63,#a7adb4);--red:light-dark(#c4261d,#ff5a4e);--redbg:light-dark(#fbeceb,#2a1514);--org:light-dark(#9a5200,#ffab4a);--orgbg:light-dark(#fdf1e2,#2a1e10);--line:light-dark(#e3e5e8,#2a2e33);--card:light-dark(#f6f7f8,#1a1d20)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#15171a,#eceef0);--mute:light-dark(#555b63,#a7adb4);--red:light-dark(#c4261d,#ff5a4e);--redbg:light-dark(#fbeceb,#2a1514);--org:light-dark(#9a5200,#ffab4a);--orgbg:light-dark(#fdf1e2,#2a1e10);--line:light-dark(#e3e5e8,#2a2e33);--card:light-dark(#f6f7f8,#1a1d20);--fox:light-dark(#b8661a,#efae5e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
@@ -24,13 +32,14 @@ a{color:inherit}
 .band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1180px;margin:0 auto}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
-nav b{font-weight:800;font-size:18px;margin-right:auto}
+nav b{font-weight:800;font-size:18px;margin-right:auto;display:inline-flex;align-items:center;gap:10px}nav b img{border-radius:8px}
 nav a{text-decoration:none;color:var(--mute)}nav a:hover{color:var(--ink)}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
 h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance}
 h3{font-size:18px;margin:0 0 6px}
 p{margin:0 0 12px;max-width:68ch}
 .lead{font-size:19px;color:var(--mute)}
+.tag-line{font-weight:600;color:var(--fox);margin:-4px 0 12px}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
@@ -67,17 +76,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </style>
 </head>
 <body>
-<nav><b>Fennex</b><a href="#how">How it works</a><a href="#stages" class="x">Detector beta</a><a href="#limits">Limits</a><a href="#privacy">Privacy</a><a href="phone/">Phone check</a></nav>
+<nav><b class="logo"><img src="brand/icon.svg" width="30" height="30" alt="" data-ai-skip>Fennex</b><a href="#how">How it works</a><a href="#stages" class="x">Detector beta</a><a href="#limits">Limits</a><a href="#privacy">Privacy</a><a href="phone/">Phone check</a></nav>
 
 <header class="band"><div class="wrap hero">
   <div>
     <h1>See the AI label before you see the picture</h1>
+    <p class="tag-line">Fennex hears what others miss.</p>
     <p class="lead">Add one line to your website. Pictures and videos that say they were made with AI are covered with a warning until the visitor chooses to see them.</p>
     <div class="btns">
       <a class="btn p" href="fennex-ai-warning.zip">WordPress plugin</a>
-      <a class="btn" href="fennex-ai-warning.js" download>Download the script</a>
+      <a class="btn" href="fennex-guard.js" download>Download the script</a>
     </div>
-    <div class="code"><code id="snip">&lt;script src="https://ptr6kmk4cf-ui.github.io/fennex/fennex-ai-warning.js"&gt;&lt;/script&gt;</code><button type="button" id="copy">Copy</button></div>
+    <div class="code"><code id="snip">&lt;script src="https://ptr6kmk4cf-ui.github.io/fennex/fennex-guard.js"&gt;&lt;/script&gt;</code><button type="button" id="copy">Copy</button></div>
     <p class="small">Paste it into the <code>&lt;head&gt;</code> of your pages. Free for everyone, with no paid plans and no account, and open source. Runs in the visitor's browser: nothing is uploaded, no cookies, no tracking. On a phone? <a href="phone/">Check a photo or video yourself</a>.</p>
   </div>
   <div class="frame" aria-label="Live demo: the script running on two sample pictures">
@@ -143,7 +153,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <span>Fennex AI Warning 0.1.0. Open source.</span>
+  <span>Fennex 0.1.1. Free and open source. <a href="https://github.com/ptr6kmk4cf-ui/fennex">Code on GitHub</a></span>
   <span><a href="https://github.com/ptr6kmk4cf-ui/fennex/issues">Questions and bug reports</a></span>
 </div></footer>
 

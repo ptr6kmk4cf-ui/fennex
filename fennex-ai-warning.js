@@ -1,9 +1,9 @@
-/* fennex-ai-warning.js (Fennex 0.1.0) v0.1.0 (MIT): warn viewers before AI-generated images and videos are shown.
+/* Fennex (fennex-guard.js) v0.1.1 (MIT), https://ptr6kmk4cf-ui.github.io/fennex/ : warn viewers before AI-generated images and videos are shown.
  *
  *   Stage 1, labels only (free, no server, nothing leaves the visitor's browser):
- *     <script src="fennex-ai-warning.js"></script>
+ *     <script src="fennex-guard.js"></script>
  *   Stage 2, with the detector server (beta):
- *     <script src="fennex-ai-warning.js" data-endpoint="https://your-server.example/check"></script>
+ *     <script src="fennex-guard.js" data-endpoint="https://your-server.example/check"></script>
  *
  * Put the tag in <head> so pictures are covered before they are painted.
  * Every <img> and <video> on the page (including ones added later) is blurred until it has been checked:
@@ -37,6 +37,7 @@
   const TIMEOUT = 1000 * parseFloat(opt.timeout || "90");
   const BLUR = opt.noBlur === undefined;
   const CHUNK = 2 << 20;                                           // bytes read from each end of a file
+  const SITE = "https://ptr6kmk4cf-ui.github.io/fennex/";         // shown as "Fennex" on every notice
 
   // Notice texts. r = reasons for a label match, in the same order as LABELS below.
   const I18N = {
@@ -94,7 +95,12 @@ background:rgba(150,20,20,.6);-webkit-tap-highlight-color:transparent;touch-acti
 .fsg-n.maybe{background:rgba(150,85,0,.6)}.fsg-n small{font-weight:400;font-size:13px;opacity:.9;max-width:36ch}
 .fsg-n button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:8px;
 background:#fff;color:#111;cursor:pointer}.fsg-n.tiny small{display:none}.fsg-n.tiny{font-size:13px;gap:4px}
-.fsg-n.tiny button{min-height:32px;padding:0 10px;font-size:13px}`;
+.fsg-n.tiny button{min-height:32px;padding:0 10px;font-size:13px}
+.fsg-n a.fsg-brand{display:inline-flex;align-items:center;gap:5px;color:#fff;font:600 12px/1 system-ui,sans-serif;
+text-decoration:none;opacity:.92;padding:4px 8px 4px 4px;border-radius:99px;background:rgba(0,0,0,.28)}
+.fsg-n a.fsg-brand:hover{opacity:1;text-decoration:underline}
+.fsg-n a.fsg-brand i{width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cpath d='M8 4 L27 26 L14 34 Z' fill='%23E39A4C'/%3E %3Cpath d='M56 4 L37 26 L50 34 Z' fill='%23E39A4C'/%3E %3Cpath d='M12 10 L24 25 L16 30 Z' fill='%23FBE2C0'/%3E %3Cpath d='M52 10 L40 25 L48 30 Z' fill='%23FBE2C0'/%3E %3Cpath d='M12 30 Q14 22 32 22 Q50 22 52 30 L46 44 Q40 56 32 60 Q24 56 18 44 Z' fill='%23EFAE5E'/%3E %3Cpath d='M15 36 Q22 38 28 46 L32 60 Q24 56 18 44 Z' fill='%23FFF6EA'/%3E %3Cpath d='M49 36 Q42 38 36 46 L32 60 Q40 56 46 44 Z' fill='%23FFF6EA'/%3E %3Cellipse cx='24' cy='36' rx='2.6' ry='3.2' fill='%231B1D22'/%3E %3Cellipse cx='40' cy='36' rx='2.6' ry='3.2' fill='%231B1D22'/%3E %3Ccircle cx='24.9' cy='35' r='0.9' fill='%23fff'/%3E %3Ccircle cx='40.9' cy='35' r='0.9' fill='%23fff'/%3E %3Cpath d='M28.5 53 Q32 51 35.5 53 Q34 57 32 57.5 Q30 57 28.5 53 Z' fill='%231B1D22'/%3E %3C/svg%3E ") center/contain no-repeat}
+.fsg-n.tiny a.fsg-brand{font-size:11px;padding:2px 6px 2px 2px}.fsg-n.tiny a.fsg-brand i{width:14px;height:14px}`;
   (document.head || document.documentElement).appendChild(css);
 
   const asText = (parts) => parts.map((p) => new TextDecoder("latin1").decode(p)).join("").toLowerCase();
@@ -166,8 +172,10 @@ background:#fff;color:#111;cursor:pointer}.fsg-n.tiny small{display:none}.fsg-n.
     const t = document.createElement("span"); t.textContent = "⚠ " + v.title;
     const w = document.createElement("small"); w.textContent = v.text;
     const b = document.createElement("button"); b.type = "button"; b.textContent = T.show;
-    n.append(t, w, b); box.appendChild(n);
-    n.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); }); // taps never reach the video
+    const m = document.createElement("a"); m.className = "fsg-brand"; m.href = SITE; m.target = "_blank";
+    m.rel = "noopener"; m.title = "Fennex: AI label check"; m.append(document.createElement("i"), "Fennex");
+    n.append(t, w, b, m); box.appendChild(n);
+    n.addEventListener("click", (e) => { if (e.target.closest("a")) return e.stopPropagation(); e.preventDefault(); e.stopPropagation(); }); // taps never reach the video
     b.addEventListener("click", (e) => {
       e.preventDefault(); e.stopPropagation();
       n.remove(); el.classList.remove("fsg-wait", "fsg-flag"); el.dataset.fsg = "shown";

@@ -1,1 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#06222e"/><rect x="96" y="128" width="320" height="240" rx="28" fill="#dff1f7"/><circle cx="336" cy="200" r="28" fill="#ff2e7e"/><path d="M120 344l92-104 72 80 44-40 64 64z" fill="#06222e" opacity=".75"/><circle cx="356" cy="356" r="76" fill="#ff2e7e"/><text x="356" y="386" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="88" text-anchor="middle" fill="#fff">AI</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Fennex</title>
+  <rect width="64" height="64" rx="14" fill="#16181D"/>
+  <g transform="translate(8 7) scale(0.75)">
+  <!-- ears: big fennec ears -->
+  <path d="M8 4 L27 26 L14 34 Z" fill="#E39A4C"/>
+  <path d="M56 4 L37 26 L50 34 Z" fill="#E39A4C"/>
+  <path d="M12 10 L24 25 L16 30 Z" fill="#FBE2C0"/>
+  <path d="M52 10 L40 25 L48 30 Z" fill="#FBE2C0"/>
+  <!-- head -->
+  <path d="M12 30 Q14 22 32 22 Q50 22 52 30 L46 44 Q40 56 32 60 Q24 56 18 44 Z" fill="#EFAE5E"/>
+  <!-- white cheeks and muzzle -->
+  <path d="M15 36 Q22 38 28 46 L32 60 Q24 56 18 44 Z" fill="#FFF6EA"/>
+  <path d="M49 36 Q42 38 36 46 L32 60 Q40 56 46 44 Z" fill="#FFF6EA"/>
+  <!-- eyes -->
+  <ellipse cx="24" cy="36" rx="2.6" ry="3.2" fill="#1B1D22"/>
+  <ellipse cx="40" cy="36" rx="2.6" ry="3.2" fill="#1B1D22"/>
+  <circle cx="24.9" cy="35" r="0.9" fill="#fff"/>
+  <circle cx="40.9" cy="35" r="0.9" fill="#fff"/>
+  <!-- nose -->
+  <path d="M28.5 53 Q32 51 35.5 53 Q34 57 32 57.5 Q30 57 28.5 53 Z" fill="#1B1D22"/>
+  </g>
+</svg>

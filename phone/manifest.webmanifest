@@ -1,21 +1,43 @@
 {
-  "name": "Is this AI?",
-  "short_name": "Is this AI?",
+  "name": "Fennex: Is this AI?",
+  "short_name": "Fennex",
   "description": "Check whether a photo or video carries an AI label. Runs on the phone; nothing is uploaded.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#06222e",
-  "theme_color": "#06222e",
+  "background_color": "#16181D",
+  "theme_color": "#16181D",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ],
   "share_target": {
     "action": "./share",
     "method": "POST",
     "enctype": "multipart/form-data",
-    "params": { "files": [ { "name": "media", "accept": ["image/*", "video/*"] } ] }
+    "params": {
+      "files": [
+        {
+          "name": "media",
+          "accept": [
+            "image/*",
+            "video/*"
+          ]
+        }
+      ]
+    }
   }
 }
