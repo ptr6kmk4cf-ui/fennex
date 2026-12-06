@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fennex AI Warning</title>
+<meta name="description" content="Hears what others miss. One line for any website, or a WordPress plugin. Free, private, open source.">
+<script src="fennex-ai-warning.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday product page, calm and exact, no hype
+   IDEA   the warning notice itself: the page behaves like a web page with the script running on it
+   PICTURE two real sample files in a browser frame; the script flags the labelled one live
+   COLOUR white ground, ink, warning red #c4261d leads, orange #b86200 only for beta
+   TYPE   Figtree 800 for titles, Figtree 400/600 for text
+   LAYOUT laptop: title + install over the demo frame, full width; phone: title, demo, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#15171a,#eceef0);--mute:light-dark(#555b63,#a7adb4);--red:light-dark(#c4261d,#ff5a4e);--redbg:light-dark(#fbeceb,#2a1514);--org:light-dark(#9a5200,#ffab4a);--orgbg:light-dark(#fdf1e2,#2a1e10);--line:light-dark(#e3e5e8,#2a2e33);--card:light-dark(#f6f7f8,#1a1d20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav b{font-weight:800;font-size:18px;margin-right:auto}
+nav a{text-decoration:none;color:var(--mute)}nav a:hover{color:var(--ink)}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:19px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.small{font-size:14px;color:var(--mute)}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 1px 0 var(--line)}
+.bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}.bar span{margin-left:8px;flex:1;background:var(--bg);border-radius:6px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px}
+.post{background:var(--bg);border-radius:8px;padding:10px;border:1px solid var(--line)}
+.post img{display:block;width:100%;height:auto;border-radius:4px}
+.post p{font-size:14px;margin:8px 0 0}
+.code{display:flex;gap:8px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 12px;margin:6px 0 4px}
+.code code{flex:1;font:14px/1.4 ui-monospace,Menlo,monospace;align-self:center;overflow-wrap:anywhere}
+.code button{font:600 14px Figtree,sans-serif;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.step b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);margin-bottom:8px}
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.stage{border-radius:10px;padding:20px;border:1px solid var(--line);background:var(--bg)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;margin-bottom:10px}
+.tag.ok{background:var(--redbg);color:var(--red)}.tag.beta{background:var(--orgbg);color:var(--org)}
+.stage ul,.limits ul{margin:8px 0 0;padding-left:20px}.stage li,.limits li{margin:4px 0}
+.n{font-weight:800;color:var(--org)}
+.labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin-top:16px}
+.labels div{border-left:3px solid var(--red);padding:4px 12px}
+.labels small{display:block;color:var(--mute);font-size:14px}
+.limits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:860px){.hero,.two,.limits{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.feed{grid-template-columns:minmax(0,1fr)}nav a.x{display:none}}
+</style>
+</head>
+<body>
+<nav><b>Fennex</b><a href="#how">How it works</a><a href="#stages" class="x">Detector beta</a><a href="#limits">Limits</a><a href="#privacy">Privacy</a><a href="phone/">Phone check</a></nav>
+
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1>See the AI label before you see the picture</h1>
+    <p class="lead">Add one line to your website. Pictures and videos that say they were made with AI are covered with a warning until the visitor chooses to see them.</p>
+    <div class="btns">
+      <a class="btn p" href="fennex-ai-warning.zip">WordPress plugin</a>
+      <a class="btn" href="fennex-ai-warning.js" download>Download the script</a>
+    </div>
+    <div class="code"><code id="snip">&lt;script src="https://ptr6kmk4cf-ui.github.io/fennex/fennex-ai-warning.js"&gt;&lt;/script&gt;</code><button type="button" id="copy">Copy</button></div>
+    <p class="small">Paste it into the <code>&lt;head&gt;</code> of your pages. Free and open source. Runs in the visitor's browser: nothing is uploaded, no cookies, no tracking. On a phone? <a href="phone/">Check a photo or video yourself</a>.</p>
+  </div>
+  <div class="frame" aria-label="Live demo: the script running on two sample pictures">
+    <div class="bar"><i></i><i></i><i></i><span>your-site.example/news</span></div>
+    <div class="feed">
+      <div class="post"><img src="samples/ai-c2pa.jpg" width="800" height="520" alt="Sample picture made by an AI tool, with Content Credentials"><p>This file carries Content Credentials from an AI tool.</p></div>
+      <div class="post"><img src="samples/camera-c2pa.jpg" width="800" height="520" alt="Sample picture from a camera, with Content Credentials"><p>This one has Content Credentials with no AI mark.</p></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band alt" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <div class="grid3">
+    <div class="step"><b>1</b><h3>Covered while checked</h3><p>Every picture and video starts blurred. Videos can't start playing yet. This usually takes a fraction of a second.</p></div>
+    <div class="step"><b>2</b><h3>The file's own label is read</h3><p>The script reads the start and end of the file, where AI tools write their label, right in the visitor's browser.</p></div>
+    <div class="step"><b>3</b><h3>Warned, never blocked</h3><p>Labelled media gets a red notice saying what the label says. One tap on "Show anyway" reveals it. Everything else is shown normally.</p></div>
+  </div>
+  <div class="labels">
+    <div><b>Content Credentials (C2PA)</b><small>Google, OpenAI, Adobe, Microsoft, Meta, Samsung and others</small></div>
+    <div><b>IPTC digital source type</b><small>"trainedAlgorithmicMedia", the photo industry's AI mark</small></div>
+    <div><b>China's AI label</b><small>GB 45438-2025, required on AI content since September 2025</small></div>
+    <div><b>Generator marks</b><small>Kling, Jimeng, Hailuo, PixVerse, Seedance, Hunyuan; Stable Diffusion and ComfyUI settings</small></div>
+  </div>
+  <p class="small" style="margin-top:16px">Phone-friendly: only media near the screen is checked, and at most 4 MB of each file is read. Notices in English, French, Spanish, German and Hebrew.</p>
+</div></section>
+
+<section class="band" id="stages"><div class="wrap">
+  <h2>Labels today, a detector when it is ready</h2>
+  <div class="two">
+    <div class="stage"><span class="tag ok">Ready</span><h3>Stage 1: read the labels</h3>
+      <p>Free. No server, no account. Works on any website and as a WordPress plugin.</p>
+      <ul><li>Red notice: <b>Labelled as AI-generated</b></li><li>Reliable when a label is present</li><li>Catches nothing that carries no label</li></ul></div>
+    <div class="stage"><span class="tag beta">Coming later</span><h3>Stage 2: the detector server</h3>
+      <p>For unlabelled videos, an optional server will analyse the picture and motion. It is not offered yet.</p>
+      <ul><li>Orange notice: <b>May be AI-generated</b>, only at 80% or more, always saying it is often wrong</li>
+      <li>On fresh outside videos it still flagged about <span class="n">40%</span> of real originals</li>
+      <li>On WhatsApp-style copies it was no better than chance</li></ul>
+      <p class="small" style="margin-top:10px">It will only be offered once a false-alarm fix passes a sealed test set it has never seen.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="limits"><div class="wrap">
+  <h2>What it cannot do</h2>
+  <div class="limits">
+    <ul>
+      <li><b>No label proves nothing.</b> Screenshots, re-saving and most social networks and messaging apps remove labels. Most AI media online carries none today.</li>
+      <li><b>Labels are read, not verified.</b> The script reports what the file says about itself.</li>
+    </ul>
+    <ul>
+      <li><b>Other websites' media</b> can be read only if those sites allow it. Embedded YouTube, Instagram or TikTok players can't be checked.</li>
+      <li><b>Only pictures and videos</b> in the page itself are checked, not backgrounds drawn by style sheets.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="privacy"><div class="wrap">
+  <h2>Privacy</h2>
+  <div class="two">
+    <p><b>Stage 1</b> runs entirely in the visitor's browser. It reads files from the website that already shows them. Nothing is sent to us or anyone else.</p>
+    <p><b>Stage 2</b>, only if the site owner turns it on, sends the web address of each unlabelled video to the owner's detector server, which downloads the file, analyses it and deletes it. Visitor addresses are not logged.</p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span>Fennex AI Warning 0.1.0. Open source.</span>
+  <span><a href="https://github.com/ptr6kmk4cf-ui/fennex/issues">Questions and bug reports</a></span>
+</div></footer>
+
+<script>
+{
+  const b = document.getElementById("copy"), s = document.getElementById("snip");
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(s.textContent); b.textContent = "Copied"; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(s); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Selected"; }
+    setTimeout(() => { b.textContent = "Copy"; }, 1800);
+  });
+}
+</script>
+</body>
+</html>
