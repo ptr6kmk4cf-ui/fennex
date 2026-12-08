@@ -105,14 +105,15 @@ footer{margin-top:30px;font-size:13px;color:var(--mute)}footer a{color:inherit}
 <p><b>May be AI-generated:</b> Fennex's automatic check (beta) is at least 80% sure. It is sometimes wrong, so treat it as a caution.</p>
 <p><b>No AI label found:</b> this proves nothing. Most AI videos lose their labels when they're re-shared.</p>
 <p class="mute">Links are sent to the Fennex server to read the platform's page; nothing is stored. Files are read on your phone unless you tap “Ask the Fennex detector”.</p>
-<footer>Fennex 0.1.2 · <a href="../">About Fennex</a> · <a href="../PRIVACY.html">Privacy</a></footer>
+<footer>Fennex 0.1.2 · <a href="../">About Fennex</a> · <a href="#privacy">Privacy</a></footer>
+<details id="privacy"><summary>Privacy</summary><p>Files you pick are first checked on your phone. A link you share or paste, and a video you choose to send for the automatic check, go to the Fennex server, which reads the page or file, answers, and keeps no copy or log of who asked. Nothing is sold or shared.</p></details>
 </main>
 <script>
 {
-const store = (() => { try { return localStorage; } catch (e) { return null; } })();
+// Testing only: ?server=https://... applies to this page load and is never remembered, so a crafted link can't
+// quietly send a user's later checks elsewhere. Only https addresses are accepted.
 const qServer = new URLSearchParams(location.search).get("server");
-if (qServer && store) store.setItem("fennex-server", qServer);   // testing: remembered, so shared items use it too
-const SERVER = (qServer || (store && store.getItem("fennex-server")) || "https://2-29-135-6.sslip.io").replace(/\/$/, "");
+const SERVER = ((qServer && /^https:\/\//.test(qServer) ? qServer : "") || "https://2-29-135-6.sslip.io").replace(/\/$/, "");
 const NAME = "Fennex";
 const LABELS = [
   [/compositewithtrainedalgorithmicmedia/, "Its label says parts were edited with AI (Content Credentials / IPTC)."],
@@ -177,8 +178,10 @@ async function checkLink(text) {
     if (r.platform_says_ai) { level = "ai"; k.line(r.platform_label); if (r.platform_hidden_flag) k.line(`${p} may not show this label in the app.`, "mute"); }
     else if (r.read_page) k.line(`${p} has no AI label on this video.`);
     if (r.note) k.line(r.note, "mute");
-    const d = stampDetector(k, r.file);
-    if (d === "ai") level = "ai"; else if (d === "maybe" && level !== "ai") level = "maybe";
+    // Videos fetched from TikTok/YouTube are re-compressed by the platform, like messenger copies, where the
+    // automatic check is no better than chance (sealed test, Dec 2026). So for links only labels count here.
+    if (r.file && r.file.declared_ai) level = "ai", k.line("The video file itself is labelled as made with AI.");
+    if (r.file && !r.file.declared_ai) k.line(`${NAME}'s automatic check can't judge re-compressed platform videos reliably, so it isn't used for links.`, "mute");
     k.c.dataset.s = level;
     k.st.className = "stamp " + level;
     k.st.textContent = level === "ai" ? (r.platform_says_ai ? `${p} says: AI-generated` : "Labelled as made with AI")
