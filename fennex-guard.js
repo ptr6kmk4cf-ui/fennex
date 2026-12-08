@@ -1,4 +1,4 @@
-/* Fennex (fennex-guard.js) v0.1.1 (MIT), https://ptr6kmk4cf-ui.github.io/fennex/ : warn viewers before AI-generated images and videos are shown.
+/* Fennex (fennex-guard.js) v0.1.2 (MIT), https://ptr6kmk4cf-ui.github.io/fennex/ : warn viewers before AI-generated images and videos are shown.
  *
  *   Stage 1, labels only (free, no server, nothing leaves the visitor's browser):
  *     <script src="fennex-guard.js"></script>
@@ -26,6 +26,8 @@
  *   data-timeout="90"                   seconds to wait for the detector, then the video is shown unlabelled
  *   data-lang="fr"                      notice language: en, fr, es, de, he (default: the page's lang, else en)
  *   data-no-blur                        don't blur while checking; only flagged media is covered
+ *   data-brand="off"                    hide the small "AI check by Fennex" tag and the Fennex link on notices
+ *                                       (only for hosts whose rules forbid credit links without opt-in, e.g. WordPress.org)
  * On an <img>/<video>: data-ai-skip leaves it alone.
  * Event: flagged media fires "ai-warning" (bubbles) with detail {level: "ai"|"maybe", reason, url}.
  */
@@ -38,6 +40,7 @@
   const BLUR = opt.noBlur === undefined;
   const CHUNK = 2 << 20;                                           // bytes read from each end of a file
   const SITE = "https://ptr6kmk4cf-ui.github.io/fennex/";         // shown as "Fennex" on every notice
+  const BRAND = opt.brand !== "off";                               // Fennex tag + notice link (default on)
 
   // Notice texts. r = reasons for a label match, in the same order as LABELS below.
   const I18N = {
@@ -72,6 +75,8 @@
               "הוא נושא את סימון הבינה המלאכותית של סין (GB 45438)", "הוא נושא סימן של מחולל וידאו בבינה מלאכותית",
               "הוא מכיל הגדרות Stable Diffusion", "הוא מכיל הגדרות ComfyUI"] },
   };
+  const TAG = { en: "AI check by Fennex", fr: "Contrôle IA par Fennex", es: "Control de IA por Fennex",
+               de: "KI-Prüfung von Fennex", he: "בדיקת בינה מלאכותית של Fennex" };
   const lang = (opt.lang || document.documentElement.lang || navigator.language || "en").slice(0, 2).toLowerCase();
   const T = I18N[lang] || I18N.en;
   const RTL = lang === "he";
@@ -99,8 +104,13 @@ background:#fff;color:#111;cursor:pointer}.fsg-n.tiny small{display:none}.fsg-n.
 .fsg-n a.fsg-brand{display:inline-flex;align-items:center;gap:5px;color:#fff;font:600 12px/1 system-ui,sans-serif;
 text-decoration:none;opacity:.92;padding:4px 8px 4px 4px;border-radius:99px;background:rgba(0,0,0,.28)}
 .fsg-n a.fsg-brand:hover{opacity:1;text-decoration:underline}
-.fsg-n a.fsg-brand i{width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cpath d='M8 4 L27 26 L14 34 Z' fill='%23E39A4C'/%3E %3Cpath d='M56 4 L37 26 L50 34 Z' fill='%23E39A4C'/%3E %3Cpath d='M12 10 L24 25 L16 30 Z' fill='%23FBE2C0'/%3E %3Cpath d='M52 10 L40 25 L48 30 Z' fill='%23FBE2C0'/%3E %3Cpath d='M12 30 Q14 22 32 22 Q50 22 52 30 L46 44 Q40 56 32 60 Q24 56 18 44 Z' fill='%23EFAE5E'/%3E %3Cpath d='M15 36 Q22 38 28 46 L32 60 Q24 56 18 44 Z' fill='%23FFF6EA'/%3E %3Cpath d='M49 36 Q42 38 36 46 L32 60 Q40 56 46 44 Z' fill='%23FFF6EA'/%3E %3Cellipse cx='24' cy='36' rx='2.6' ry='3.2' fill='%231B1D22'/%3E %3Cellipse cx='40' cy='36' rx='2.6' ry='3.2' fill='%231B1D22'/%3E %3Ccircle cx='24.9' cy='35' r='0.9' fill='%23fff'/%3E %3Ccircle cx='40.9' cy='35' r='0.9' fill='%23fff'/%3E %3Cpath d='M28.5 53 Q32 51 35.5 53 Q34 57 32 57.5 Q30 57 28.5 53 Z' fill='%231B1D22'/%3E %3C/svg%3E ") center/contain no-repeat}
-.fsg-n.tiny a.fsg-brand{font-size:11px;padding:2px 6px 2px 2px}.fsg-n.tiny a.fsg-brand i{width:14px;height:14px}`;
+.fsg-n a.fsg-brand i,a.fsg-tag i{width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cpath d='M8 4 L27 26 L14 34 Z' fill='%23E39A4C'/%3E %3Cpath d='M56 4 L37 26 L50 34 Z' fill='%23E39A4C'/%3E %3Cpath d='M12 10 L24 25 L16 30 Z' fill='%23FBE2C0'/%3E %3Cpath d='M52 10 L40 25 L48 30 Z' fill='%23FBE2C0'/%3E %3Cpath d='M12 30 Q14 22 32 22 Q50 22 52 30 L46 44 Q40 56 32 60 Q24 56 18 44 Z' fill='%23EFAE5E'/%3E %3Cpath d='M15 36 Q22 38 28 46 L32 60 Q24 56 18 44 Z' fill='%23FFF6EA'/%3E %3Cpath d='M49 36 Q42 38 36 46 L32 60 Q40 56 46 44 Z' fill='%23FFF6EA'/%3E %3Cellipse cx='24' cy='36' rx='2.6' ry='3.2' fill='%231B1D22'/%3E %3Cellipse cx='40' cy='36' rx='2.6' ry='3.2' fill='%231B1D22'/%3E %3Ccircle cx='24.9' cy='35' r='0.9' fill='%23fff'/%3E %3Ccircle cx='40.9' cy='35' r='0.9' fill='%23fff'/%3E %3Cpath d='M28.5 53 Q32 51 35.5 53 Q34 57 32 57.5 Q30 57 28.5 53 Z' fill='%231B1D22'/%3E %3C/svg%3E ") center/contain no-repeat}
+.fsg-n.tiny a.fsg-brand{font-size:11px;padding:2px 6px 2px 2px}.fsg-n.tiny a.fsg-brand i{width:14px;height:14px}
+a.fsg-tag{all:initial;position:fixed!important;left:10px;bottom:10px;z-index:2147483646!important;display:inline-flex!important;
+align-items:center;gap:6px;padding:4px 6px 4px 4px;border-radius:999px;background:rgba(27,29,34,.88);color:#fff;
+font:600 12px/1 system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3);opacity:1!important;visibility:visible!important}
+a.fsg-tag i{display:inline-block;width:20px;height:20px}a.fsg-tag b{all:unset;margin-left:4px;padding:0 4px;font:400 14px/1 system-ui,sans-serif;opacity:.7}
+a.fsg-tag b:hover{opacity:1}@media print{a.fsg-tag{display:none!important}}`;
   (document.head || document.documentElement).appendChild(css);
 
   const asText = (parts) => parts.map((p) => new TextDecoder("latin1").decode(p)).join("").toLowerCase();
@@ -172,9 +182,13 @@ text-decoration:none;opacity:.92;padding:4px 8px 4px 4px;border-radius:99px;back
     const t = document.createElement("span"); t.textContent = "⚠ " + v.title;
     const w = document.createElement("small"); w.textContent = v.text;
     const b = document.createElement("button"); b.type = "button"; b.textContent = T.show;
-    const m = document.createElement("a"); m.className = "fsg-brand"; m.href = SITE; m.target = "_blank";
-    m.rel = "noopener"; m.title = "Fennex: AI label check"; m.append(document.createElement("i"), "Fennex");
-    n.append(t, w, b, m); box.appendChild(n);
+    n.append(t, w, b);
+    if (BRAND) {
+      const m = document.createElement("a"); m.className = "fsg-brand"; m.href = SITE; m.target = "_blank";
+      m.rel = "noopener"; m.title = "Fennex: AI label check"; m.append(document.createElement("i"), "Fennex");
+      n.append(m);
+    }
+    box.appendChild(n);
     n.addEventListener("click", (e) => { if (e.target.closest("a")) return e.stopPropagation(); e.preventDefault(); e.stopPropagation(); }); // taps never reach the video
     b.addEventListener("click", (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -220,6 +234,25 @@ text-decoration:none;opacity:.92;padding:4px 8px 4px 4px;border-radius:99px;back
     if (el.tagName === "IMG" && !el.currentSrc && !el.getAttribute("src")) {
       el.addEventListener("load", () => near.observe(el), { once: true });
     } else near.observe(el);
+  }
+
+  // A small "AI check by Fennex" tag in the corner tells visitors the page is checked. They can close it (per tab).
+  function tag() {
+    try { if (sessionStorage.getItem("fsg-tag-closed")) return; } catch (e) {}
+    if (document.querySelector("a.fsg-tag")) return;
+    const a = document.createElement("a"); a.className = "fsg-tag"; a.href = SITE; a.target = "_blank"; a.rel = "noopener";
+    a.title = "Fennex: images and videos on this page are checked for AI labels";
+    if (RTL) a.dir = "rtl";
+    const x = document.createElement("b"); x.textContent = "\u00d7"; x.title = "Close"; x.setAttribute("role", "button");
+    x.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation(); a.remove();
+      try { sessionStorage.setItem("fsg-tag-closed", "1"); } catch (e2) {}
+    });
+    a.append(document.createElement("i"), TAG[lang] || TAG.en, x);
+    document.body.appendChild(a);
+  }
+  if (BRAND) {
+    if (document.body) tag(); else document.addEventListener("DOMContentLoaded", tag, { once: true });
   }
 
   const scan = (root) => root.querySelectorAll && root.querySelectorAll("img,video").forEach(hold);

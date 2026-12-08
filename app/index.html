@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fennex: is this AI?</title>
+<meta name="description" content="Share a TikTok, YouTube video, photo or clip to Fennex and see if it is labelled as AI-generated.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="fox.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fennex">
+<meta name="theme-color" content="#16181d">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm pocket helper with a fox's ears: short sentences, never "fake", always "may be"
+   IDEA: a fox listening at your feed: you hand it a link or a clip, it tells you what it heard
+   PICTURE: the fox mark large at the top, then the answer card, stamped
+   COLOUR and TYPE: Fennex night #16181d and sand, fox orange for the brand, one red for "AI"; Figtree
+   LAYOUT: one thumb-reach column: paste link, choose file, answers, how to use from TikTok */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#16181d);--ink:light-dark(#16181d,#f2efe9);--mute:light-dark(#5a5f67,#a9adb4);
+--card:light-dark(#fff,#1f2228);--line:light-dark(#eadfce,#2e323a);--fox:light-dark(#b8661a,#efae5e);--red:light-dark(#c4261d,#ff5a4e);
+--org:light-dark(#9a5200,#ffab4a);--ok:light-dark(#1d6b4a,#6fd3a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+header svg{width:56px;height:56px;flex:none}
+header b{font:800 28px/1 Figtree,sans-serif;display:block}header span{color:var(--mute);font-size:14px}
+h1{font:800 clamp(28px,8vw,38px)/1.08 Figtree,sans-serif;margin:8px 0 6px;text-wrap:balance}
+h2{font:800 20px/1.2 Figtree,sans-serif;margin:30px 0 8px}
+p{margin:0 0 10px}.mute{color:var(--mute)}
+.row{display:flex;gap:8px;margin-top:14px}
+input[type=url]{flex:1;font:16px Figtree,sans-serif;min-height:52px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+button,.btn{font:700 16px Figtree,sans-serif;min-height:52px;padding:0 18px;border-radius:12px;border:0;background:var(--fox);color:#16181d;cursor:pointer;
+display:inline-flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent}
+button:active,.btn:active{transform:scale(.98)}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--fox);outline-offset:2px}
+.big{width:100%;margin-top:10px}
+.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.status{font-size:13px;color:var(--mute);margin-top:10px;display:flex;align-items:center;gap:6px}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--mute)}.status[data-on=yes] i{background:var(--ok)}.status[data-on=no] i{background:var(--org)}
+#out{display:grid;gap:14px;margin-top:18px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.res .m{position:relative;background:#0004;display:flex;justify-content:center;max-height:50vh}
+.res .m img,.res .m video{display:block;max-width:100%;max-height:50vh;object-fit:contain}
+.res[data-s=wait] .m>*,.res[data-s=ai] .m>:not(.cover){filter:blur(26px)}
+.cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.cover button{background:#fff;color:#111;min-height:44px}
+.res .t{padding:14px 16px 16px;display:grid;gap:8px}
+.stamp{justify-self:start;font:800 17px/1.2 Figtree,sans-serif;padding:7px 12px;border-radius:9px;border:2px solid currentColor;color:var(--mute)}
+.stamp.ai{background:var(--red);border-color:var(--red);color:#fff}.stamp.maybe{color:var(--org)}.stamp.cred{color:var(--ok)}
+.res .f{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.res .act{justify-self:start;min-height:44px;font-size:15px}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.steps ol{margin:6px 0 0;padding-left:22px}.steps li{margin-bottom:4px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{min-height:40px;font-size:14px;padding:0 14px;background:transparent;color:var(--ink);border:2px solid var(--line)}
+.tabs button[aria-pressed=true]{border-color:var(--fox);background:var(--fox);color:#16181d}
+footer{margin-top:30px;font-size:13px;color:var(--mute)}footer a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181D"/><g transform="translate(8 7) scale(0.75)">
+<path d="M8 4 L27 26 L14 34 Z" fill="#E39A4C"/><path d="M56 4 L37 26 L50 34 Z" fill="#E39A4C"/><path d="M12 10 L24 25 L16 30 Z" fill="#FBE2C0"/><path d="M52 10 L40 25 L48 30 Z" fill="#FBE2C0"/>
+<path d="M12 30 Q14 22 32 22 Q50 22 52 30 L46 44 Q40 56 32 60 Q24 56 18 44 Z" fill="#EFAE5E"/><path d="M15 36 Q22 38 28 46 L32 60 Q24 56 18 44 Z" fill="#FFF6EA"/><path d="M49 36 Q42 38 36 46 L32 60 Q40 56 46 44 Z" fill="#FFF6EA"/>
+<ellipse cx="24" cy="36" rx="2.6" ry="3.2" fill="#1B1D22"/><ellipse cx="40" cy="36" rx="2.6" ry="3.2" fill="#1B1D22"/><circle cx="24.9" cy="35" r="0.9" fill="#fff"/><circle cx="40.9" cy="35" r="0.9" fill="#fff"/>
+<path d="M28.5 53 Q32 51 35.5 53 Q34 57 32 57.5 Q30 57 28.5 53 Z" fill="#1B1D22"/></g></svg>
+<div><b>Fennex</b><span>Hears what others miss</span></div>
+</header>
+
+<h1>Is this video AI?</h1>
+<p class="mute">Paste a TikTok or YouTube link, or pick a video or photo from your phone.</p>
+
+<button class="big" id="paste" type="button">Paste link and check</button>
+<form class="row" id="form"><input id="link" type="url" inputmode="url" placeholder="https://www.tiktok.com/…" aria-label="Video link" autocomplete="off"><button type="submit">Check</button></form>
+<label class="btn alt big" id="pickl"><input id="file" type="file" accept="image/*,video/*,.heic,.mov,.mp4" multiple>Choose a video or photo</label>
+<div class="status" id="status" data-on=""><i></i><span>Connecting to Fennex…</span></div>
+
+<div id="out" aria-live="polite"></div>
+
+<h2>Use it from TikTok, Instagram, WhatsApp…</h2>
+<div class="steps">
+<div class="tabs" role="group" aria-label="Phone type"><button type="button" data-os="android">Android</button><button type="button" data-os="ios">iPhone</button></div>
+<ol id="how-android" hidden>
+<li>Open this page in Chrome, tap the menu (⋮), then <b>Install app</b> or <b>Add to Home screen</b>.</li>
+<li>In TikTok, YouTube or Instagram, tap <b>Share</b>, then <b>Fennex</b> (look under <b>More</b> the first time).</li>
+<li>For a video in WhatsApp or your gallery, tap <b>Share</b> and pick <b>Fennex</b> the same way.</li>
+</ol>
+<ol id="how-ios" hidden>
+<li>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. The fox appears with your apps.</li>
+<li>In TikTok or YouTube, tap <b>Share</b>, then <b>Copy link</b>.</li>
+<li>Open Fennex and tap <b>Paste link and check</b>.</li>
+<li>For a video file, save it to <b>Files</b> first (Share, <b>Save to Files</b>) and pick it with <b>Choose Files</b>: the Photo Library gives websites a copy without its labels.</li>
+</ol>
+</div>
+
+<h2>What the answers mean</h2>
+<p><b>TikTok / YouTube says it's AI:</b> the platform's own label. On TikTok this includes a flag from TikTok's own systems that the app doesn't always show.</p>
+<p><b>Labelled as made with AI:</b> the file carries the AI tool's own label (Content Credentials, IPTC, China's AI label, Kling, Jimeng, Hailuo, Stable Diffusion…).</p>
+<p><b>May be AI-generated:</b> Fennex's automatic check (beta) is at least 80% sure. It is sometimes wrong, so treat it as a caution.</p>
+<p><b>No AI label found:</b> this proves nothing. Most AI videos lose their labels when they're re-shared.</p>
+<p class="mute">Links are sent to the Fennex server to read the platform's page; nothing is stored. Files are read on your phone unless you tap “Ask the Fennex detector”.</p>
+<footer>Fennex 0.1.2 · <a href="../">About Fennex</a> · <a href="../PRIVACY.html">Privacy</a></footer>
+</main>
+<script>
+{
+const store = (() => { try { return localStorage; } catch (e) { return null; } })();
+const qServer = new URLSearchParams(location.search).get("server");
+if (qServer && store) store.setItem("fennex-server", qServer);   // testing: remembered, so shared items use it too
+const SERVER = (qServer || (store && store.getItem("fennex-server")) || "https://2-29-135-6.sslip.io").replace(/\/$/, "");
+const NAME = "Fennex";
+const LABELS = [
+  [/compositewithtrainedalgorithmicmedia/, "Its label says parts were edited with AI (Content Credentials / IPTC)."],
+  [/trainedalgorithmicmedia/, "Its label says it was made with AI (Content Credentials / IPTC)."],
+  [/contentproducer|produceid/, "It carries China's mandatory AI label."],
+  [/kling-?ai|jimeng|doubao|hailuo|minimax-ai|pixverse|seedance|hunyuan/, "It carries an AI video generator's mark."],
+  [/parameters\0[^\0]{0,3000}steps: \d+/, "It contains Stable Diffusion settings."],
+  [/(?:prompt|workflow)\0\{/, "It contains ComfyUI settings."],
+];
+const PLAT = { tiktok: "TikTok", youtube: "YouTube", instagram: "Instagram", facebook: "Facebook", x: "X" };
+const CHUNK = 4 << 20, MIN_P = 0.8;
+const $ = (id) => document.getElementById(id);
+const out = $("out"), statusEl = $("status");
+let online = false;
+
+// Which phone? Show the matching how-to.
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const showOs = (os) => { document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.os === os));
+  $("how-android").hidden = os !== "android"; $("how-ios").hidden = os !== "ios"; };
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showOs(b.dataset.os)));
+showOs(ios ? "ios" : "android");
+
+try { if ("serviceWorker" in navigator && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+
+async function call(path, opts, ms = 120000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(SERVER + path, { ...opts, signal: c.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 429 ? "Too many checks in a minute. Wait a moment." : r.status === 503 ? `${NAME} is busy. Try again in a minute.` : (j.error || "error"));
+    return j;
+  } finally { clearTimeout(t); }
+}
+call("/health", {}, 8000).then(() => { online = true; statusEl.dataset.on = "yes"; statusEl.lastChild.textContent = `${NAME} server online (automatic check in beta)`; })
+  .catch(() => { statusEl.dataset.on = "no"; statusEl.lastChild.textContent = `${NAME} server not reachable: links can't be checked right now, files still can.`; });
+
+function card(title) {
+  const c = document.createElement("article"); c.className = "res"; c.dataset.s = "wait";
+  const t = document.createElement("div"); t.className = "t";
+  const st = document.createElement("span"); st.className = "stamp"; st.textContent = "Checking…";
+  const f = document.createElement("span"); f.className = "f"; f.textContent = title;
+  t.append(st, f); c.append(t); out.prepend(c);
+  c.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  return { c, t, st, f, line(text, cls) { const p = document.createElement("span"); if (cls) p.className = cls; p.textContent = text; t.insertBefore(p, f); return p; } };
+}
+
+function stampDetector(k, r) {  // r = server result for a video file
+  if (!r) return;
+  if (r.declared_ai) { k.line("The video file itself is labelled as made with AI."); return "ai"; }
+  if (r.probability_ai >= MIN_P) { k.line(`May be AI-generated: ${NAME}'s automatic check (beta) rated it ${Math.round(r.probability_ai * 100)}% likely AI. It is sometimes wrong.`, "mute"); return "maybe"; }
+  k.line(`${NAME}'s automatic check (beta) found no strong sign of AI. That is not proof it's real.`, "mute");
+}
+
+async function checkLink(text) {
+  text = (text || "").trim();
+  if (!text) return;
+  const k = card(text.length > 80 ? text.slice(0, 80) + "…" : text);
+  try {
+    const r = await call("/check-link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    const p = PLAT[r.platform] || "This site";
+    let level = "none";
+    if (r.platform_says_ai) { level = "ai"; k.line(r.platform_label); if (r.platform_hidden_flag) k.line(`${p} may not show this label in the app.`, "mute"); }
+    else if (r.read_page) k.line(`${p} has no AI label on this video.`);
+    if (r.note) k.line(r.note, "mute");
+    const d = stampDetector(k, r.file);
+    if (d === "ai") level = "ai"; else if (d === "maybe" && level !== "ai") level = "maybe";
+    k.c.dataset.s = level;
+    k.st.className = "stamp " + level;
+    k.st.textContent = level === "ai" ? (r.platform_says_ai ? `${p} says: AI-generated` : "Labelled as made with AI")
+      : level === "maybe" ? "May be AI-generated" : r.read_page || r.file ? "No AI label found" : r.platform && PLAT[r.platform] ? `Can't read ${p} links` : "Couldn't check this link";
+  } catch (e) {
+    k.c.dataset.s = "none"; k.st.textContent = "Couldn't check right now";
+    k.line(e.name === "AbortError" ? "It took too long. Try again later." : online ? e.message : `${NAME} server not reachable.`, "mute");
+  }
+}
+
+async function readLabels(file) {
+  const parts = file.size > 2 * CHUNK ? [file.slice(0, CHUNK), file.slice(-CHUNK)] : [file];
+  const s = (await Promise.all(parts.map((p) => p.arrayBuffer()))).map((b) => new TextDecoder("latin1").decode(b)).join("\n").toLowerCase();
+  const hit = LABELS.find(([re]) => re.test(s));
+  if (hit) return ["ai", "Labelled as made with AI", hit[1]];
+  if (/c2pa/.test(s) && /jumb/.test(s)) return ["cred", "Content Credentials, no AI mark", "The file has a signed history that doesn't say AI was used."];
+  return ["none", "No AI label found", "That doesn't mean it's real: sharing apps and re-saving remove labels."];
+}
+
+async function checkFile(file) {
+  const k = card(`${file.name} · ${file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(file.size / 1024)) + " KB"}`);
+  const isVid = /^video\//.test(file.type) || /\.(mp4|mov|m4v|webm)$/i.test(file.name);
+  const m = document.createElement("div"); m.className = "m";
+  const media = document.createElement(isVid ? "video" : "img");
+  media.src = URL.createObjectURL(file);
+  if (isVid) { media.controls = true; media.playsInline = true; media.muted = true; media.preload = "metadata"; } else media.alt = "";
+  media.onerror = () => { m.hidden = true; };
+  m.append(media); k.c.prepend(m);
+  let v;
+  try { v = await readLabels(file); } catch (e) { v = ["none", "Couldn't read this file", "Try picking it again."]; }
+  k.c.dataset.s = v[0]; k.st.className = "stamp " + v[0]; k.st.textContent = v[1]; k.line(v[2]);
+  if (v[0] === "ai") {
+    media.addEventListener("play", () => { if (k.c.dataset.s === "ai") media.pause(); });
+    const cv = document.createElement("div"); cv.className = "cover";
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "Show anyway";
+    b.onclick = () => { k.c.dataset.s = "shown"; cv.remove(); };
+    cv.append(b); m.append(cv);
+  } else if (isVid && file.size <= 200 << 20) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "act"; b.textContent = `Ask the ${NAME} detector (beta)`;
+    k.t.insertBefore(b, k.f);
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = "Uploading and checking… (up to a minute)";
+      try {
+        const r = await call("/check-upload", { method: "POST", headers: { "Content-Type": file.type || "video/mp4" }, body: file }, 300000);
+        b.remove();
+        const d = stampDetector(k, r);
+        if (d) { k.c.dataset.s = d; k.st.className = "stamp " + d; k.st.textContent = d === "ai" ? "Labelled as made with AI" : "May be AI-generated"; }
+      } catch (e) { b.disabled = false; b.textContent = "Try the detector again"; k.line(e.name === "AbortError" ? "It took too long." : e.message, "mute"); }
+    };
+  }
+}
+
+$("paste").addEventListener("click", async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t && /https?:\/\//.test(t)) { $("link").value = t.trim(); checkLink(t); return; }
+    $("link").focus(); $("link").placeholder = "No link copied yet: paste it here";
+  } catch (e) { $("link").focus(); $("link").placeholder = "Paste the link here (long-press, Paste)"; }
+});
+$("form").addEventListener("submit", (e) => { e.preventDefault(); checkLink($("link").value); });
+$("file").addEventListener("change", (e) => { [...e.target.files].forEach(checkFile); e.target.value = ""; });
+
+// Shared from another app (Android share menu): the link arrives in the address, files via the service worker's cache.
+const q = new URLSearchParams(location.search);
+const sharedText = [q.get("url"), q.get("text"), q.get("title")].find((s) => s && /https?:\/\//.test(s));
+if (sharedText) { $("link").value = sharedText; setTimeout(() => checkLink(sharedText), 50); }
+if (q.get("shared") && "caches" in window) {
+  caches.open("shared").then(async (c) => {
+    for (const req of await c.keys()) {
+      const r = await c.match(req);
+      if (r.headers.get("x-kind") === "text") { const t = await r.text(); $("link").value = t; checkLink(t); }
+      else { const b = await r.blob(); checkFile(new File([b], decodeURIComponent(r.headers.get("x-name") || "shared file"), { type: b.type })); }
+      await c.delete(req);
+    }
+  }).catch(() => {});
+}
+if (q.toString()) history.replaceState(null, "", location.pathname);
+}
+</script>
+</body>
+</html>
