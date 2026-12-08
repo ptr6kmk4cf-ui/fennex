@@ -110,10 +110,10 @@ footer{margin-top:30px;font-size:13px;color:var(--mute)}footer a{color:inherit}
 </main>
 <script>
 {
-// Testing only: ?server=https://... applies to this page load and is never remembered, so a crafted link can't
-// quietly send a user's later checks elsewhere. Only https addresses are accepted.
-const qServer = new URLSearchParams(location.search).get("server");
-const SERVER = ((qServer && /^https:\/\//.test(qServer) ? qServer : "") || "https://2-29-135-6.sslip.io").replace(/\/$/, "");
+// The server is fixed. (A ?server= override only works when the page itself is opened from localhost, for testing,
+// so a crafted link can never send a user's links or videos to someone else's server.)
+const qServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get("server");
+const SERVER = (qServer || "https://2-29-135-6.sslip.io").replace(/\/$/, "");
 const NAME = "Fennex";
 const LABELS = [
   [/compositewithtrainedalgorithmicmedia/, "Its label says parts were edited with AI (Content Credentials / IPTC)."],
