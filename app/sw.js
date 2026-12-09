@@ -1,6 +1,6 @@
 // Fennex app: receives links, videos and photos shared from other apps (Android "Share" menu).
 // Shared items are kept in a cache on the phone and the page is opened to check them.
-const SHELL = "fennex-app-0.1.2";
+const SHELL = "fennex-app-0.1.3";
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(SHELL).then((c) => c.addAll(["./", "fox.svg", "icon-192.png"])).catch(() => {})); });
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("fennex-app-") && k !== SHELL) await caches.delete(k);
